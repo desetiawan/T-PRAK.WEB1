@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PustakaKu - Sistem Manajemen Perpustakaan Modern</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & smooth transitions */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Halaman Autentikasi (Login & Register) -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+            <!-- Header Auth -->
+            <div class="px-8 pt-8 pb-6 text-center bg-slate-50/60 border-b border-slate-100">
+                <div class="w-12 h-12 bg-brand-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-brand-500/25 mb-3">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pustaka<span class="text-brand-600">Ku</span></h1>
+                <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola koleksi perpustakaan</p>
+
+                <!-- Tab Switcher Login / Register -->
+                <div class="mt-5 grid grid-cols-2 p-1 bg-slate-200/70 rounded-xl">
+                    <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm">
+                        Masuk
+                    </button>
+                    <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700">
+                        Daftar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="p-8 space-y-4">
+                <div>
+                    <label for="loginIdentifier" class="block text-sm font-medium text-slate-700 mb-1.5">Email / Username</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginIdentifier" required placeholder="admin@pustakaku.com"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan password"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <p id="loginError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95">
+                    Masuk ke Dashboard
+                </button>
+
+                <!-- Info Akun Demo -->
+                <div class="mt-4 p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs text-slate-600 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-indigo-900">Akun Demo Default</span>
+                        <button type="button" onclick="fillDemoAccount()" class="text-brand-600 hover:underline font-medium">Isi Otomatis</button>
+                    </div>
+                    <p>Email: <span class="font-mono font-medium text-slate-800">admin@pustakaku.com</span></p>
+                    <p>Password: <span class="font-mono font-medium text-slate-800">admin123</span></p>
+                </div>
+            </form>
+
+            <!-- Form Register -->
+            <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-8 space-y-4">
+                <div>
+                    <label for="regName" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="regName" required placeholder="Contoh: Budi Santoso"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="regIdentifier" class="block text-sm font-medium text-slate-700 mb-1.5">Email / Username</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="regIdentifier" required placeholder="budi@email.com"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="regPassword" class="block text-sm font-medium text-slate-700 mb-1.5">Password <span class="text-xs text-slate-400">(min. 6 karakter)</span></label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="regPassword" required minlength="6" placeholder="Minimal 6 karakter"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="regConfirmPassword" class="block text-sm font-medium text-slate-700 mb-1.5">Konfirmasi Password</label>
+                    <div class="relative">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="regConfirmPassword" required minlength="6" placeholder="Ulangi password"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <p id="registerError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95">
+                    Buat Akun Baru
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Container Aplikasi Utama (Dashboard) -->
+    <div id="appScreen" class="hidden flex-col min-h-screen">
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 text-white p-2 rounded-xl shadow-md shadow-brand-500/20">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">Pustaka<span class="text-brand-600">Ku</span></h1>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5">Manajemen Perpustakaan CRUD</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openAddModal()" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Tambah Buku</span>
+                    <span class="sm:hidden">Tambah</span>
+                </button>
+                <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="flex items-center gap-2.5">
+                    <div id="userAvatar" class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-200 shrink-0">AD</div>
+                    <div class="hidden md:block leading-tight">
+                        <p id="userDisplayName" class="text-sm font-semibold text-slate-800 max-w-[140px] truncate">Admin</p>
+                        <p id="userDisplayEmail" class="text-[11px] text-slate-500 max-w-[140px] truncate">admin@pustakaku.com</p>
+                    </div>
+                    <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200/80 transition-colors" title="Logout">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- Statistik Ringkas -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="stats-container">
+            <!-- Diisi otomatis oleh JavaScript -->
+        </section>
+
+        <!-- Panel Kontrol: Pencarian & Filter -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="renderBooks()" placeholder="Cari judul buku atau penulis..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative flex-1 sm:flex-none">
+                        <i data-lucide="filter" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <select id="categoryFilter" onchange="renderBooks()"
+                            class="w-full sm:w-48 pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all cursor-pointer">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Teknologi">Teknologi</option>
+                            <option value="Fiksi">Fiksi</option>
+                            <option value="Sejarah">Sejarah</option>
+                            <option value="Sains">Sains</option>
+                            <option value="Bisnis">Bisnis</option>
+                            <option value="Pengembangan Diri">Pengembangan Diri</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                    <button onclick="resetFilters()" class="p-2.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors" title="Reset Pencarian & Filter">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daftar Buku (Tabel Responsif) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-4">Buku & Penulis</th>
+                            <th class="px-6 py-4">Kategori</th>
+                            <th class="px-6 py-4">Edisi</th>
+                            <th class="px-6 py-4 text-center">Stok</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- State Kosong -->
+            <div id="emptyState" class="hidden py-16 px-4 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="library" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800">Tidak ada buku ditemukan</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Coba ubah kata kunci pencarian, pilih kategori lain, atau tambahkan buku baru ke koleksi.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>&copy; 2026 PustakaKu. Data tersimpan otomatis di browser Anda (LocalStorage).</p>
+            <button onclick="restoreSampleData()" class="text-brand-600 hover:underline font-medium">Pulihkan Data Contoh</button>
+        </div>
+    </footer>
+    </div>
+
+    <!-- Modal Tambah / Edit Buku (Create & Update) -->
+    <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
+                <h2 id="modalTitle" class="text-lg font-bold text-slate-800">Tambah Buku Baru</h2>
+                <button onclick="closeBookModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="bookForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-5 overflow-y-auto">
+                <input type="hidden" id="bookId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="bookTitle" class="block text-sm font-medium text-slate-700 mb-1.5">Judul Buku <span class="text-rose-500">*</span></label>
+                        <input type="text" id="bookTitle" required placeholder="Contoh: Laskar Pelangi"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                    <div>
+                        <label for="bookAuthor" class="block text-sm font-medium text-slate-700 mb-1.5">Penulis <span class="text-rose-500">*</span></label>
+                        <input type="text" id="bookAuthor" required placeholder="Contoh: Andrea Hirata"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="bookCategory" class="block text-sm font-medium text-slate-700 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
+                        <select id="bookCategory" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                            <option value="Teknologi">Teknologi</option>
+                            <option value="Fiksi">Fiksi</option>
+                            <option value="Sejarah">Sejarah</option>
+                            <option value="Sains">Sains</option>
+                            <option value="Bisnis">Bisnis</option>
+                            <option value="Pengembangan Diri">Pengembangan Diri</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bookEdition" class="block text-sm font-medium text-slate-700 mb-1.5">Edisi / Cetakan <span class="text-rose-500">*</span></label>
+                        <input type="text" id="bookEdition" required placeholder="Contoh: Edisi ke-2 (2024)"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                    <div>
+                        <label for="bookStock" class="block text-sm font-medium text-slate-700 mb-1.5">Jumlah Stok <span class="text-rose-500">*</span></label>
+                        <input type="number" id="bookStock" min="0" required placeholder="0"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
+                    </div>
+                </div>
+
+                <!-- Input Gambar Sampul Buku & Foto Penulis -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                    <!-- Sampul Buku -->
+                    <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-4 h-4 text-brand-600"></i>
+                                Sampul Buku
+                            </label>
+                            <button type="button" onclick="clearImageField('cover')" class="text-xs text-slate-500 hover:text-rose-600 transition-colors">Hapus</button>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-16 h-24 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm">
+                                <img id="coverPreview" src="" alt="Preview Sampul" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 space-y-2 min-w-0">
+                                <input type="text" id="bookCoverUrl" oninput="updatePreview('cover', this.value)" placeholder="Tempel URL gambar sampul..."
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium cursor-pointer transition-colors w-full justify-center">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Upload File Sampul</span>
+                                    <input type="file" id="bookCoverFile" accept="image/*" onchange="handleFileUpload(event, 'cover')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Foto Penulis -->
+                    <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="user-circle" class="w-4 h-4 text-brand-600"></i>
+                                Foto Penulis
+                            </label>
+                            <button type="button" onclick="clearImageField('author')" class="text-xs text-slate-500 hover:text-rose-600 transition-colors">Hapus</button>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-16 h-16 rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm mt-2">
+                                <img id="authorPreview" src="" alt="Preview Penulis" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 space-y-2 min-w-0">
+                                <input type="text" id="bookAuthorPhotoUrl" oninput="updatePreview('author', this.value)" placeholder="Tempel URL foto penulis..."
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium cursor-pointer transition-colors w-full justify-center">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Upload Foto Penulis</span>
+                                    <input type="file" id="bookAuthorPhotoFile" accept="image/*" onchange="handleFileUpload(event, 'author')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100 mt-2">
+                    <button type="button" onclick="closeBookModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" id="submitBtn" class="px-5 py-2.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-all active:scale-95">
+                        Simpan Buku
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus (Delete) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Hapus Buku Ini?</h3>
+            <p class="text-sm text-slate-500 mt-2">Anda yakin ingin menghapus <strong id="deleteBookTitle" class="text-slate-700"></strong>? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    Batal
+                </button>
+                <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-all active:scale-95">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        // Kunci LocalStorage
+        const STORAGE_KEY = 'pustakaku_books_v1';
+        const USERS_KEY = 'pustakaku_users';
+        const SESSION_KEY = 'pustakaku_session';
+        function createCoverSvg(title, author, color1, color2) {
+            const safeTitle = String(title || 'Buku').replace(/[<>&'"]/g, '').slice(0, 22);
+            const safeAuthor = String(author || 'Penulis').replace(/[<>&'"]/g, '').slice(0, 20);
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" viewBox="0 0 160 240">
+                    <defs>
+                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${color1}"/>
+                            <stop offset="100%" stop-color="${color2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="160" height="240" rx="8" fill="url(#g)"/>
+                    <rect x="0" y="0" width="12" height="240" fill="rgba(0,0,0,0.18)"/>
+                    <rect x="24" y="28" width="112" height="3" rx="1.5" fill="rgba(255,255,255,0.4)"/>
+                    <text x="84" y="102" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">${safeTitle}</text>
+                    <rect x="54" y="122" width="60" height="2" rx="1" fill="rgba(255,255,255,0.5)"/>
+                    <text x="84" y="205" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="rgba(255,255,255,0.9)" text-anchor="middle">${safeAuthor}</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // Generator SVG Data URI untuk Foto/Avatar Penulis
+        function createAuthorSvg(name, bgColor) {
+            const parts = String(name || 'P').trim().split(/\s+/);
+            const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase().replace(/[^A-Z0-9]/g, '') || 'P';
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+                    <rect width="100" height="100" rx="50" fill="${bgColor}"/>
+                    <circle cx="50" cy="36" r="16" fill="rgba(255,255,255,0.22)"/>
+                    <path d="M22 86 C22 65, 78 65, 78 86" fill="rgba(255,255,255,0.18)"/>
+                    <text x="50" y="57" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">${initials}</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // Fallback default jika gambar kosong atau gagal dimuat
+        const DEFAULT_COVER = createCoverSvg('Sampul Buku', 'PustakaKu', '#4f46e5', '#312e81');
+        const DEFAULT_AUTHOR = createAuthorSvg('PN', '#64748b');
+
+        // Data awal (contoh) lengkap dengan sampul buku & foto penulis
+        const defaultBooks = [
+            {
+                id: 'bk-1',
+                title: 'Clean Code',
+                author: 'Robert C. Martin',
+                edition: 'Edisi ke-1 (2008)',
+                category: 'Teknologi',
+                stock: 12,
+                coverUrl: createCoverSvg('Clean Code', 'Robert C. Martin', '#2563eb', '#1e3a8a'),
+                authorPhotoUrl: createAuthorSvg('Robert Martin', '#1d4ed8')
+            },
+            {
+                id: 'bk-2',
+                title: 'Laskar Pelangi',
+                author: 'Andrea Hirata',
+                edition: 'Edisi Spesial (2020)',
+                category: 'Fiksi',
+                stock: 8,
+                coverUrl: createCoverSvg('Laskar Pelangi', 'Andrea Hirata', '#7c3aed', '#4c1d95'),
+                authorPhotoUrl: createAuthorSvg('Andrea Hirata', '#6d28d9')
+            },
+            {
+                id: 'bk-3',
+                title: 'Atomic Habits',
+                author: 'James Clear',
+                edition: 'Cetakan ke-14 (2023)',
+                category: 'Pengembangan Diri',
+                stock: 0,
+                coverUrl: createCoverSvg('Atomic Habits', 'James Clear', '#db2777', '#831843'),
+                authorPhotoUrl: createAuthorSvg('James Clear', '#be185d')
+            },
+            {
+                id: 'bk-4',
+                title: 'Sapiens: Riwayat Singkat Umat Manusia',
+                author: 'Yuval Noah Harari',
+                edition: 'Edisi Revisi (2022)',
+                category: 'Sejarah',
+                stock: 5,
+                coverUrl: createCoverSvg('Sapiens', 'Yuval Noah Harari', '#d97706', '#78350f'),
+                authorPhotoUrl: createAuthorSvg('Yuval Harari', '#b45309')
+            },
+            {
+                id: 'bk-5',
+                title: 'The Lean Startup',
+                author: 'Eric Ries',
+                edition: 'Edisi ke-2 (2019)',
+                category: 'Bisnis',
+                stock: 3,
+                coverUrl: createCoverSvg('The Lean Startup', 'Eric Ries', '#059669', '#064e3b'),
+                authorPhotoUrl: createAuthorSvg('Eric Ries', '#047857')
+            }
+        ];
+
+        // State aplikasi
+        let books = [];
+        let bookIdToDelete = null;
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            initDefaultUser();
+            checkSession();
+            lucide.createIcons();
+        });
+
+        // Inisialisasi akun demo default jika belum ada di LocalStorage
+        function initDefaultUser() {
+            const users = getUsers();
+            const hasDemo = users.some(u => u.email.toLowerCase() === 'admin@pustakaku.com');
+            if (!hasDemo) {
+                users.push({
+                    id: 'usr-admin',
+                    name: 'Admin PustakaKu',
+                    email: 'admin@pustakaku.com',
+                    password: btoa('admin123')
+                });
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+        }
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function getSession() {
+            try {
+                return JSON.parse(localStorage.getItem(SESSION_KEY));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Cek session saat halaman dibuka / di-refresh
+        function checkSession() {
+            const session = getSession();
+            const authScreen = document.getElementById('authScreen');
+            const appScreen = document.getElementById('appScreen');
+
+            if (session && session.email) {
+                authScreen.classList.add('hidden');
+                appScreen.classList.remove('hidden');
+                appScreen.classList.add('flex');
+
+                document.getElementById('userDisplayName').textContent = session.name || 'Pengguna';
+                document.getElementById('userDisplayEmail').textContent = session.email;
+                const parts = (session.name || 'P').trim().split(/\s+/);
+                const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+
+                loadBooks();
+                renderBooks();
+            } else {
+                appScreen.classList.add('hidden');
+                appScreen.classList.remove('flex');
+                authScreen.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Switch Tab Login / Register
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabLoginBtn = document.getElementById('tabLoginBtn');
+            const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('registerError').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabLoginBtn.className = 'py-2 text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm';
+                tabRegisterBtn.className = 'py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegisterBtn.className = 'py-2 text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm';
+                tabLoginBtn.className = 'py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700';
+            }
+        }
+
+        function fillDemoAccount() {
+            document.getElementById('loginIdentifier').value = 'admin@pustakaku.com';
+            document.getElementById('loginPassword').value = 'admin123';
+        }
+
+        // Proses Register
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regIdentifier').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const errorEl = document.getElementById('registerError');
+
+            if (password.length < 6) {
+                errorEl.textContent = 'Password minimal harus 6 karakter.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Konfirmasi password tidak cocok.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.some(u => u.email.toLowerCase() === email)) {
+                errorEl.textContent = 'Email / Username sudah terdaftar. Silakan gunakan yang lain.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr-' + Date.now(),
+                name,
+                email,
+                password: btoa(password)
+            };
+            users.push(newUser);
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+            document.getElementById('registerForm').reset();
+            errorEl.classList.add('hidden');
+            switchAuthTab('login');
+            document.getElementById('loginIdentifier').value = email;
+            showToast('Pendaftaran berhasil! Silakan masuk dengan akun Anda.', 'success');
+        }
+
+        // Proses Login
+        function handleLogin(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            const users = getUsers();
+            const user = users.find(u => u.email.toLowerCase() === identifier && u.password === btoa(password));
+
+            if (!user) {
+                errorEl.textContent = 'Email/Username atau password salah.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const session = {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                loginAt: new Date().toISOString()
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+            document.getElementById('loginForm').reset();
+            errorEl.classList.add('hidden');
+            checkSession();
+            showToast(`Selamat datang kembali, ${user.name}!`, 'success');
+        }
+
+        // Proses Logout
+        function handleLogout() {
+            localStorage.removeItem(SESSION_KEY);
+            checkSession();
+            showToast('Anda telah berhasil logout.', 'info');
+        }
+
+        // Reset Pencarian & Filter
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'Semua';
+            renderBooks();
+        }
+            } else {
+                books = [...defaultBooks];
+                saveBooks();
+            }
+        }
+
+        // Simpan data ke LocalStorage
+        function saveBooks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        }
+
+        // Pulihkan data contoh
+        function restoreSampleData() {
+            books = [...defaultBooks];
+            saveBooks();
+            renderBooks();
+            showToast('Data contoh berhasil dipulihkan!', 'info');
+        }
+
+        // Warna badge kategori
+        function getCategoryBadgeClass(category) {
+            const classes = {
+                'Teknologi': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Fiksi': 'bg-purple-50 text-purple-700 border-purple-200',
+                'Sejarah': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Sains': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                'Bisnis': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Pengembangan Diri': 'bg-pink-50 text-pink-700 border-pink-200'
+            };
+            return classes[category] || 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
+        // Render Statistik
+        function renderStats() {
+            const totalTitles = books.length;
+            const totalStock = books.reduce((sum, b) => sum + Number(b.stock), 0);
+            const availableBooks = books.filter(b => b.stock > 0).length;
+            const outOfStockBooks = books.filter(b => b.stock === 0).length;
+
+            const statsHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="books" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Judul Buku</p>
+                        <h3 class="text-2xl font-bold text-slate-900 mt-0.5">${totalTitles}</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Stok Buku</p>
+                        <h3 class="text-2xl font-bold text-slate-900 mt-0.5">${totalStock}</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Judul Tersedia</p>
+                        <h3 class="text-2xl font-bold text-slate-900 mt-0.5">${availableBooks}</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Stok Habis</p>
+                        <h3 class="text-2xl font-bold text-slate-900 mt-0.5">${outOfStockBooks}</h3>
+                    </div>
+                </div>
+            `;
+            document.getElementById('stats-container').innerHTML = statsHTML;
+        }
+
+        // Render Tabel Buku (Read + Search + Filter)
+        function renderBooks() {
+            renderStats();
+
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const category = document.getElementById('categoryFilter').value;
+            const tbody = document.getElementById('bookTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            const filteredBooks = books.filter(book => {
+                const matchQuery = book.title.toLowerCase().includes(query) || book.author.toLowerCase().includes(query);
+                const matchCategory = category === 'Semua' || book.category === category;
+                return matchQuery && matchCategory;
+            });
+
+            if (filteredBooks.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.innerHTML = filteredBooks.map(book => {
+                    const isAvailable = book.stock > 0;
+                    const statusBadge = isAvailable
+                        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia</span>`
+                        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Habis</span>`;
+
+                    const coverSrc = book.coverUrl || createCoverSvg(book.title, book.author, '#4f46e5', '#312e81');
+                    const authorSrc = book.authorPhotoUrl || createAuthorSvg(book.author, '#475569');
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3.5">
+                                    <img src="${escapeHtml(coverSrc)}"
+                                         alt="Sampul ${escapeHtml(book.title)}"
+                                         onerror="this.onerror=null;this.src='${DEFAULT_COVER}'"
+                                         class="w-12 h-16 object-cover rounded-lg border border-slate-200 shadow-sm shrink-0 bg-slate-100">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-slate-900 line-clamp-1">${escapeHtml(book.title)}</div>
+                                        <div class="flex items-center gap-2 mt-1.5">
+                                            <img src="${escapeHtml(authorSrc)}"
+                                                 alt="${escapeHtml(book.author)}"
+                                                 onerror="this.onerror=null;this.src='${DEFAULT_AUTHOR}'"
+                                                 class="w-5 h-5 rounded-full object-cover border border-slate-200 shrink-0 bg-slate-100">
+                                            <span class="text-xs text-slate-500 truncate">${escapeHtml(book.author)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-medium border ${getCategoryBadgeClass(book.category)}">
+                                    ${escapeHtml(book.category)}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">${escapeHtml(book.edition)}</td>
+                            <td class="px-6 py-4 text-center font-semibold text-slate-800">${book.stock}</td>
+                            <td class="px-6 py-4">${statusBadge}</td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="openEditModal('${book.id}')" class="p-2 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="Edit Buku / Stok / Edisi / Gambar">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="openDeleteModal('${book.id}')" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Buku">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+        // Helper Preview & Upload Gambar (Base64 via FileReader)
+        function updatePreview(type, url) {
+            const img = document.getElementById(type === 'cover' ? 'coverPreview' : 'authorPreview');
+            const fallback = type === 'cover' ? DEFAULT_COVER : DEFAULT_AUTHOR;
+            img.onerror = function() {
+                this.onerror = null;
+                this.src = fallback;
+            };
+            img.src = (url && url.trim()) ? url.trim() : fallback;
+        }
+
+        function handleFileUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Pilih file gambar yang valid (JPG, PNG, WebP).', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                if (type === 'cover') {
+                    document.getElementById('bookCoverUrl').value = dataUrl;
+                } else {
+                    document.getElementById('bookAuthorPhotoUrl').value = dataUrl;
+                }
+                updatePreview(type, dataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImageField(type) {
+            if (type === 'cover') {
+                document.getElementById('bookCoverUrl').value = '';
+                document.getElementById('bookCoverFile').value = '';
+            } else {
+                document.getElementById('bookAuthorPhotoUrl').value = '';
+                document.getElementById('bookAuthorPhotoFile').value = '';
+            }
+            updatePreview(type, '');
+        }
+
+        // Modal Tambah Buku (Create)
+        function openAddModal() {
+            document.getElementById('bookForm').reset();
+            document.getElementById('bookId').value = '';
+            document.getElementById('bookCoverUrl').value = '';
+            document.getElementById('bookAuthorPhotoUrl').value = '';
+            updatePreview('cover', '');
+            updatePreview('author', '');
+            document.getElementById('modalTitle').textContent = 'Tambah Buku Baru';
+            document.getElementById('submitBtn').textContent = 'Simpan Buku';
+            toggleModal('bookModal', true);
+            lucide.createIcons();
+        }
+
+        // Modal Edit Buku (Update)
+        function openEditModal(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+
+            document.getElementById('bookId').value = book.id;
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookAuthor').value = book.author;
+            document.getElementById('bookCategory').value = book.category;
+            document.getElementById('bookEdition').value = book.edition;
+            document.getElementById('bookStock').value = book.stock;
+            document.getElementById('bookCoverUrl').value = book.coverUrl || '';
+            document.getElementById('bookAuthorPhotoUrl').value = book.authorPhotoUrl || '';
+            document.getElementById('bookCoverFile').value = '';
+            document.getElementById('bookAuthorPhotoFile').value = '';
+
+            updatePreview('cover', book.coverUrl || '');
+            updatePreview('author', book.authorPhotoUrl || '');
+
+            document.getElementById('modalTitle').textContent = 'Edit Data Buku';
+            document.getElementById('submitBtn').textContent = 'Perbarui Data';
+            toggleModal('bookModal', true);
+            lucide.createIcons();
+        }
+
+        function closeBookModal() {
+            toggleModal('bookModal', false);
+        }
+
+        // Proses Submit Form (Create & Update)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('bookId').value;
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const category = document.getElementById('bookCategory').value;
+            const edition = document.getElementById('bookEdition').value.trim();
+            const stock = parseInt(document.getElementById('bookStock').value, 10) || 0;
+            const rawCover = document.getElementById('bookCoverUrl').value.trim();
+            const rawAuthorPhoto = document.getElementById('bookAuthorPhotoUrl').value.trim();
+
+            const coverUrl = rawCover || createCoverSvg(title, author, '#4f46e5', '#312e81');
+            const authorPhotoUrl = rawAuthorPhoto || createAuthorSvg(author, '#475569');
+
+            if (id) {
+                // Update
+                const index = books.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    books[index] = { id, title, author, category, edition, stock, coverUrl, authorPhotoUrl };
+                    showToast(`"${title}" berhasil diperbarui!`, 'success');
+                }
+            } else {
+                // Create
+                const newBook = {
+                    id: 'bk-' + Date.now(),
+                    title,
+                    author,
+                    category,
+                    edition,
+                    stock,
+                    coverUrl,
+                    authorPhotoUrl
+                };
+                books.unshift(newBook);
+                showToast(`"${title}" berhasil ditambahkan!`, 'success');
+            }
+
+            saveBooks();
+            renderBooks();
+            closeBookModal();
+        }
+
+        // Modal Konfirmasi Hapus (Delete)
+        function openDeleteModal(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            bookIdToDelete = id;
+            document.getElementById('deleteBookTitle').textContent = `"${book.title}"`;
+            toggleModal('deleteModal', true);
+        }
+
+        function closeDeleteModal() {
+            bookIdToDelete = null;
+            toggleModal('deleteModal', false);
+        }
+
+        function confirmDelete() {
+            if (!bookIdToDelete) return;
+            const book = books.find(b => b.id === bookIdToDelete);
+            books = books.filter(b => b.id !== bookIdToDelete);
+            saveBooks();
+            renderBooks();
+            closeDeleteModal();
+            if (book) {
+                showToast(`"${book.title}" telah dihapus.`, 'error');
+            }
+        }
+
+        // Helper tampil/sembunyi modal
+        function toggleModal(modalId, show) {
+            const el = document.getElementById(modalId);
+            if (show) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        // Tutup modal saat klik area backdrop
+        document.getElementById('bookModal').addEventListener('click', (e) => {
+            if (e.target.id === 'bookModal') closeBookModal();
+        });
+        document.getElementById('deleteModal').addEventListener('click', (e) => {
+            if (e.target.id === 'deleteModal') closeDeleteModal();
+        });
+
+        // Notifikasi Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-slate-900 text-white border-rose-500',
+                info: 'bg-slate-900 text-white border-brand-500'
+            };
+            const icons = {
+                success: '<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>',
+                error: '<i data-lucide="trash-2" class="w-5 h-5 text-rose-400 shrink-0"></i>',
+                info: '<i data-lucide="info" class="w-5 h-5 text-brand-400 shrink-0"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border-l-4 text-sm font-medium toast-enter ${styles[type] || styles.success}`;
+            toast.innerHTML = `${icons[type] || icons.success}<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Proteksi XSS sederhana
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

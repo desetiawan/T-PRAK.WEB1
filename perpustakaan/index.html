@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan – Katalog Buku</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="kepala">
+        <div class="kepala-isi">
+            <div class="merek">
+                <svg class="merek-ikon" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="5"  y="9"  width="7" height="24" rx="1.5" fill="#E0AE45"/>
+                    <rect x="13" y="6"  width="7" height="27" rx="1.5" fill="#F3EFE4"/>
+                    <rect x="21" y="11" width="6" height="22" rx="1.5" fill="#9DB8A8"/>
+                    <rect x="27.5" y="8.5" width="6" height="25" rx="1.5" fill="#F3EFE4" transform="rotate(12 30.5 21)"/>
+                    <rect x="3"  y="33" width="34" height="2.5" rx="1" fill="#F3EFE4"/>
+                </svg>
+                <div>
+                    <h1>Perpustakaan</h1>
+                    <p class="ringkasan" id="ringkasan">Memuat katalog…</p>
+                </div>
+            </div>
+            <button type="button" class="tombol tombol-kuningan" id="tombolTambah">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                Tambah buku
+            </button>
+        </div>
+    </header>
+
+    <main class="utama">
+
+        <section class="alat" aria-label="Cari dan saring buku">
+            <label class="kolom-cari">
+                <span class="sr-only">Cari buku</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input type="search" id="cari" placeholder="Cari judul, penulis, penerbit, atau ISBN" autocomplete="off">
+            </label>
+            <label class="pilihan">
+                <span class="sr-only">Kategori</span>
+                <select id="filterKategori">
+                    <option value="">Semua kategori</option>
+                    <option>Novel</option>
+                    <option>Pendidikan</option>
+                    <option>Sains</option>
+                    <option>Sejarah</option>
+                    <option>Teknologi</option>
+                    <option>Agama</option>
+                    <option>Anak-anak</option>
+                    <option>Pengembangan Diri</option>
+                    <option>Umum</option>
+                </select>
+            </label>
+            <label class="pilihan">
+                <span class="sr-only">Urutkan</span>
+                <select id="urutan">
+                    <option value="judul">Judul A–Z</option>
+                    <option value="terbaru">Terbaru ditambahkan</option>
+                    <option value="stok">Stok paling sedikit</option>
+                </select>
+            </label>
+        </section>
+
+        <section class="rak" aria-label="Daftar buku">
+            <table class="tabel-buku" id="tabelBuku">
+                <thead>
+                    <tr>
+                        <th scope="col">Buku</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Edisi</th>
+                        <th scope="col">Tahun</th>
+                        <th scope="col">Stok</th>
+                        <th scope="col"><span class="sr-only">Aksi</span></th>
+                    </tr>
+                </thead>
+                <tbody id="daftarBuku"></tbody>
+            </table>
+            <div class="keadaan" id="keadaan" hidden></div>
+        </section>
+    </main>
+
+    <dialog class="dialog" id="dialogTambah" aria-labelledby="judulDialogTambah">
+        <form id="formTambah" novalidate>
+            <div class="dialog-kepala">
+                <h2 id="judulDialogTambah">Tambah buku baru</h2>
+                <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <div class="dialog-isi grid-form">
+                <div class="isian lebar">
+                    <label for="tJudul">Judul buku</label>
+                    <input id="tJudul" name="judul" type="text" maxlength="200" required>
+                    <small class="galat" data-galat="judul"></small>
+                </div>
+                <div class="isian">
+                    <label for="tPenulis">Penulis</label>
+                    <input id="tPenulis" name="penulis" type="text" maxlength="150" required>
+                    <small class="galat" data-galat="penulis"></small>
+                </div>
+                <div class="isian">
+                    <label for="tPenerbit">Penerbit <span class="opsional">opsional</span></label>
+                    <input id="tPenerbit" name="penerbit" type="text" maxlength="150">
+                    <small class="galat" data-galat="penerbit"></small>
+                </div>
+                <div class="isian">
+                    <label for="tTahun">Tahun terbit <span class="opsional">opsional</span></label>
+                    <input id="tTahun" name="tahun_terbit" type="number" inputmode="numeric" min="1000" max="2100" placeholder="2024">
+                    <small class="galat" data-galat="tahun_terbit"></small>
+                </div>
+                <div class="isian">
+                    <label for="tEdisi">Edisi <span class="opsional">opsional</span></label>
+                    <input id="tEdisi" name="edisi" type="text" maxlength="50" placeholder="Edisi 2, Edisi Revisi">
+                    <small class="galat" data-galat="edisi"></small>
+                </div>
+                <div class="isian">
+                    <label for="tIsbn">ISBN <span class="opsional">opsional</span></label>
+                    <input id="tIsbn" name="isbn" type="text" inputmode="numeric" maxlength="17" placeholder="978-602-03-1234-5">
+                    <small class="galat" data-galat="isbn"></small>
+                </div>
+                <div class="isian">
+                    <label for="tKategori">Kategori</label>
+                    <select id="tKategori" name="kategori">
+                        <option>Novel</option>
+                        <option>Pendidikan</option>
+                        <option>Sains</option>
+                        <option>Sejarah</option>
+                        <option>Teknologi</option>
+                        <option>Agama</option>
+                        <option>Anak-anak</option>
+                        <option>Pengembangan Diri</option>
+                        <option selected>Umum</option>
+                    </select>
+                    <small class="galat" data-galat="kategori"></small>
+                </div>
+                <div class="isian">
+                    <label for="tStok">Jumlah stok</label>
+                    <div class="pengatur pengatur-besar" data-pengatur>
+                        <button type="button" data-langkah="-1" aria-label="Kurangi stok">−</button>
+                        <input id="tStok" name="stok" type="number" inputmode="numeric" min="0" value="1" required>
+                        <button type="button" data-langkah="1" aria-label="Tambah stok">+</button>
+                    </div>
+                    <small class="galat" data-galat="stok"></small>
+                </div>
+            </div>
+
+            <div class="dialog-kaki">
+                <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+                <button type="submit" class="tombol tombol-hijau">Simpan buku</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="dialog dialog-kecil" id="dialogUbah" aria-labelledby="judulDialogUbah">
+        <form id="formUbah" novalidate>
+            <div class="dialog-kepala">
+                <div>
+                    <h2 id="judulDialogUbah">Perbarui buku</h2>
+                    <p class="dialog-sub" id="ubahInfoBuku"></p>
+                </div>
+                <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <div class="dialog-isi">
+                <div class="isian">
+                    <label for="uStok">Jumlah stok</label>
+                    <div class="pengatur pengatur-besar" data-pengatur>
+                        <button type="button" data-langkah="-1" aria-label="Kurangi stok">−</button>
+                        <input id="uStok" name="stok" type="number" inputmode="numeric" min="0" required>
+                        <button type="button" data-langkah="1" aria-label="Tambah stok">+</button>
+                    </div>
+                    <small class="petunjuk" id="uStokLama"></small>
+                    <small class="galat" data-galat="stok"></small>
+                </div>
+                <div class="isian">
+                    <label for="uEdisi">Edisi</label>
+                    <input id="uEdisi" name="edisi" type="text" maxlength="50" placeholder="Edisi 2, Edisi Revisi">
+                    <small class="galat" data-galat="edisi"></small>
+                </div>
+            </div>
+
+            <div class="dialog-kaki">
+                <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+                <button type="submit" class="tombol tombol-hijau">Simpan perubahan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="dialog dialog-kecil" id="dialogHapus" aria-labelledby="judulDialogHapus">
+        <div class="dialog-kepala">
+            <h2 id="judulDialogHapus">Hapus buku ini?</h2>
+        </div>
+        <div class="dialog-isi">
+            <p class="teks-hapus"><strong id="hapusJudul"></strong> akan dihapus dari katalog beserta data stoknya. Tindakan ini tidak bisa dibatalkan.</p>
+        </div>
+        <div class="dialog-kaki">
+            <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+            <button type="button" class="tombol tombol-merah" id="tombolKonfirmasiHapus">Hapus buku</button>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
